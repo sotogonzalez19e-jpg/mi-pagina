@@ -152,6 +152,7 @@
   .hc-cv{aspect-ratio:2/3;overflow:hidden;position:relative;cursor:pointer;outline:none}
   .hc-cv:focus-visible{box-shadow:0 0 0 2px var(--accent)}
   .hc-cv svg{display:block;width:100%;height:100%}
+  .hc-img{display:block;width:100%;height:100%;object-fit:cover}
   .hc-tt{position:absolute;left:10px;right:10px;font-weight:500;line-height:1.15}
   .hc-ov{position:absolute;inset:0;background:rgba(34,40,26,.84);color:var(--bg);display:flex;flex-direction:column;justify-content:flex-end;padding:14px;opacity:0;transition:opacity .2s;font-size:12px;line-height:17px}
   .hc-cv:hover .hc-ov,.hc-cv:focus .hc-ov{opacity:1}
@@ -284,6 +285,11 @@
 
   <div class="view solo" id="v-librero" hidden>
     <h2 class="big">LIBRERO</h2>
+    <div class="solo-editar">
+      <label class="subir" for="gr-input">Importar de Goodreads</label>
+      <input type="file" id="gr-input" accept=".csv,text/csv" hidden>
+      <p class="note" id="gr-msg"></p>
+    </div>
     <div class="cats lb-orden" role="group" aria-label="Ordenar libros" id="lb-orden">
       <span class="lb-orden-lbl">ordenar por:</span>
       <button type="button" data-o="recientes" aria-pressed="true">recientes</button>
@@ -315,7 +321,7 @@
         <div class="hc-cap">2 oct 2026 · <span class="hc-s" aria-label="4 de 5">★★★★</span></div>
       </div>
     </div>
-    <p class="note">libros de ejemplo · en la versión real salen de tu Hardcover</p>
+    <p class="note" id="lb-nota">libros de ejemplo</p>
   </div>
 
   <div class="view solo" id="v-musica" hidden>
@@ -701,6 +707,92 @@
       }).forEach(function(l){g.appendChild(l);});
     }
     ordenar('recientes');
+    var MESL=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+    var COLORES=[['#3a4429','#ece6cf'],['#c9492a','#ece6cf'],['#8a9468','#22281a'],['#22281a','#ece6cf']];
+    function fechaL(f){var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(f||'');return m?Number(m[3])+' '+MESL[Number(m[2])-1]+' '+m[1]:'';}
+    function estrellasL(n){if(typeof n!=='number'||n<=0)return '';var e=Math.floor(n),h=(n-e)>=0.5;return '★'.repeat(e)+(h?'½':'');}
+    function tarjeta(l,i){
+      var d=document.createElement('div');d.className='lb-libro';
+      d.setAttribute('data-agregado',l.agregado||'');d.setAttribute('data-cal',l.estrellas==null?'':String(l.estrellas));d.setAttribute('data-estado','leido');
+      var cv=document.createElement('div');cv.className='hc-cv';cv.tabIndex=0;
+      function sinPortada(){var c=COLORES[i%COLORES.length];cv.style.background=c[0];var tt=document.createElement('span');tt.className='hc-tt';tt.style.bottom='12px';tt.style.color=c[1];tt.style.fontSize='14px';tt.textContent=l.titulo;cv.insertBefore(tt,cv.firstChild);}
+      if(l.portada){var im=document.createElement('img');im.src=l.portada;im.alt='';im.loading='lazy';im.className='hc-img';im.onerror=function(){im.remove();sinPortada();};im.onload=function(){if(im.naturalWidth<5){im.remove();sinPortada();}};cv.appendChild(im);}
+      else sinPortada();
+      var ov=document.createElement('div');ov.className='hc-ov';
+      var b=document.createElement('b');b.textContent=l.titulo;ov.appendChild(b);
+      ov.appendChild(document.createTextNode(l.autor||''));
+      if(l.comentario){var it=document.createElement('i');var t=l.comentario.trim();it.textContent=t.length>220?t.slice(0,217)+'…':t;ov.appendChild(it);}
+      cv.appendChild(ov);d.appendChild(cv);
+      var cap=document.createElement('div');cap.className='hc-cap';
+      var f=fechaL(l.terminado||l.agregado);cap.textContent=f;
+      var st=estrellasL(l.estrellas);
+      if(st){if(f)cap.appendChild(document.createTextNode(' · '));var s=document.createElement('span');s.className='hc-s';s.textContent=st;s.setAttribute('aria-label',l.estrellas+' de 5');cap.appendChild(s);}
+      d.appendChild(cap);
+      return d;
+    }
+    function portadaDe(r){var n=(r.isbn13||r.isbn||'').replace(/[^0-9X]/gi,'');return n?'https://covers.openlibrary.org/b/isbn/'+n+'-L.jpg?default=false':'';}
+    function pintarLibros(rows){
+      g.innerHTML='';
+      rows.forEach(function(r,i){if(r&&r.titulo)g.appendChild(tarjeta({titulo:r.titulo,autor:r.autor||'',portada:portadaDe(r),terminado:r.terminado||'',agregado:r.agregado||'',estrellas:r.estrellas==null?null:Number(r.estrellas),comentario:r.comentario||''},i));});
+      var nota=document.getElementById('lb-nota');
+      nota.hidden=rows.length>0;if(!rows.length)nota.textContent='Todavía no hay libros.';
+      var act=document.querySelector('#lb-orden button[aria-pressed="true"]');
+      ordenar(act?act.getAttribute('data-o'):'recientes');
+    }
+    function cargarLibros(){
+      if(!window.SB)return;
+      window.SB.from('libros').select('id,titulo,autor,isbn,isbn13,estrellas,terminado,agregado,comentario').then(function(res){
+        if(res.error||!Array.isArray(res.data))return;
+        pintarLibros(res.data);
+      });
+    }
+    cargarLibros();
+    function csv(txt){
+      var filas=[],fila=[],campo='',q=false;
+      for(var k=0;k<txt.length;k++){
+        var ch=txt[k];
+        if(q){if(ch==='"'){if(txt[k+1]==='"'){campo+='"';k++;}else q=false;}else campo+=ch;}
+        else if(ch==='"')q=true;
+        else if(ch===','){fila.push(campo);campo='';}
+        else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&txt[k+1]==='\n')k++;fila.push(campo);filas.push(fila);fila=[];campo='';}
+        else campo+=ch;
+      }
+      if(campo||fila.length){fila.push(campo);filas.push(fila);}
+      return filas.filter(function(f){return f.length>1;});
+    }
+    function limpiaISBN(v){return String(v||'').replace(/^="?|"$/g,'').replace(/[^0-9X]/gi,'');}
+    function fechaGR(v){var m=/^(\d{4})\/(\d{1,2})\/(\d{1,2})/.exec(String(v||'').trim());return m?m[1]+'-'+('0'+m[2]).slice(-2)+'-'+('0'+m[3]).slice(-2):null;}
+    function textoGR(v){var d=document.createElement('div');d.innerHTML=String(v||'').replace(/<br\s*\/?>/gi,'\n');return (d.textContent||'').trim().slice(0,2000);}
+    var grIn=document.getElementById('gr-input'),grMsg=document.getElementById('gr-msg');
+    grIn.addEventListener('change',function(){
+      var f=grIn.files&&grIn.files[0];grIn.value='';
+      if(!f)return;
+      if(!window.SB){grMsg.textContent='Falta conectar la base de datos.';return;}
+      grMsg.textContent='Leyendo archivo…';
+      new Promise(function(ok,mal){var fr=new FileReader();fr.onload=function(){ok(String(fr.result||''));};fr.onerror=mal;fr.readAsText(f);}).then(function(txt){
+        var filas=csv(txt.replace(/^\uFEFF/,''));
+        if(filas.length<2)throw new Error('vacio');
+        var h=filas[0].map(function(x){return x.trim();}),ix=function(n){return h.indexOf(n);};
+        var cId=ix('Book Id'),cT=ix('Title'),cA=ix('Author'),cI=ix('ISBN'),cI13=ix('ISBN13'),cR=ix('My Rating'),cDR=ix('Date Read'),cDA=ix('Date Added'),cSh=ix('Exclusive Shelf'),cRv=ix('My Review');
+        if(cId<0||cT<0||cSh<0)throw new Error('formato');
+        var libros=filas.slice(1).filter(function(r){return (r[cSh]||'').trim()==='read';}).map(function(r){
+          var e=parseFloat(r[cR]);
+          return {id:String(r[cId]).trim(),titulo:(r[cT]||'').trim(),autor:(r[cA]||'').trim(),isbn:limpiaISBN(r[cI]),isbn13:limpiaISBN(r[cI13]),
+            estrellas:e>0?e:null,terminado:fechaGR(r[cDR]),agregado:fechaGR(r[cDA]),comentario:cRv>=0?textoGR(r[cRv]):''};
+        }).filter(function(l){return l.id&&l.titulo;});
+        grMsg.textContent='Guardando '+libros.length+(libros.length===1?' libro…':' libros…');
+        return window.SB.from('libros').upsert(libros).then(function(res){
+          if(res.error)throw res.error;
+          return window.SB.from('libros').select('id');
+        }).then(function(res){
+          var nuevos={};libros.forEach(function(l){nuevos[l.id]=1;});
+          var quitar=(res.data||[]).map(function(x){return x.id;}).filter(function(id){return !nuevos[id];});
+          return quitar.length?window.SB.from('libros').delete().in('id',quitar):null;
+        }).then(function(){grMsg.textContent='Listo: '+libros.length+(libros.length===1?' libro leído importado.':' libros leídos importados.');cargarLibros();});
+      }).catch(function(err){
+        grMsg.textContent=(err&&err.message==='formato')?'Ese archivo no parece el export de Goodreads.':(err&&(err.code==='42501'||err.status===401||err.status===403))?'Necesitas entrar con tu contraseña.':'No se pudo importar. Intenta de nuevo.';
+      });
+    });
     var os=document.querySelectorAll('#lb-orden button');
     os.forEach(function(b){b.addEventListener('click',function(){
       os.forEach(function(x){x.setAttribute('aria-pressed',String(x===b));});
