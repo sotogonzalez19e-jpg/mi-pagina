@@ -350,10 +350,10 @@
   <div class="login" id="login" hidden role="dialog" aria-modal="true" aria-labelledby="login-t">
     <form class="login-c" id="login-form">
       <p class="login-t" id="login-t">Entrar para editar</p>
-      <p class="login-s">Te mando un link a tu correo para entrar.</p>
-      <input type="email" id="login-correo" required autocomplete="email" placeholder="tu correo">
+      <p class="login-s">Escribe tu contraseña.</p>
+      <input type="password" id="login-clave" required autocomplete="current-password" placeholder="contraseña">
       <p class="login-msg" id="login-msg"></p>
-      <div class="ed-acciones"><button type="submit" class="ed-guardar">Mandar link</button><button type="button" class="ed-cancelar" id="login-cerrar">Cancelar</button></div>
+      <div class="ed-acciones"><button type="submit" class="ed-guardar">Entrar</button><button type="button" class="ed-cancelar" id="login-cerrar">Cancelar</button></div>
     </form>
   </div>
 
@@ -393,14 +393,14 @@
   window.SB=SB;
   (function(){
     var sw=document.getElementById('modo'),box=sw.parentNode,login=document.getElementById('login');
-    var form=document.getElementById('login-form'),correo=document.getElementById('login-correo'),lmsg=document.getElementById('login-msg');
+    var form=document.getElementById('login-form'),clave=document.getElementById('login-clave'),lmsg=document.getElementById('login-msg');
     box.setAttribute('data-on','false');
     function poner(on){
       sw.setAttribute('aria-checked',String(on));box.setAttribute('data-on',String(on));
       document.body.classList.toggle('editando',on);
       if(!on&&window.cerrarEditor)window.cerrarEditor();
     }
-    function abrirLogin(){lmsg.textContent='';login.hidden=false;correo.focus();}
+    function abrirLogin(){lmsg.textContent='';clave.value='';login.hidden=false;clave.focus();}
     function cerrarLogin(){login.hidden=true;}
     sw.addEventListener('click',function(){
       var on=sw.getAttribute('aria-checked')!=='true';
@@ -415,18 +415,15 @@
     addEventListener('keydown',function(e){if(e.key==='Escape'&&!login.hidden)cerrarLogin();});
     form.addEventListener('submit',function(e){
       e.preventDefault();
-      var c=correo.value.trim();if(!c){lmsg.textContent='Escribe tu correo.';return;}
-      lmsg.textContent='Mandando…';
-      SB.auth.signInWithOtp({email:c,options:{emailRedirectTo:location.origin+location.pathname}}).then(function(r){
-        if(r.error){lmsg.textContent='No se pudo mandar el link. Intenta de nuevo.';return;}
-        lmsg.textContent='Listo. Revisa tu correo y abre el link desde este mismo dispositivo.';
-      },function(){lmsg.textContent='No se pudo mandar el link. Intenta de nuevo.';});
+      var c=clave.value;if(!c){lmsg.textContent='Escribe tu contraseña.';return;}
+      if(!SB||!window.EDITOR_EMAIL){lmsg.textContent='Falta configurar el acceso.';return;}
+      lmsg.textContent='Entrando…';
+      SB.auth.signInWithPassword({email:window.EDITOR_EMAIL,password:c}).then(function(r){
+        clave.value='';
+        if(r.error||!r.data||!r.data.session){lmsg.textContent='Contraseña incorrecta.';return;}
+        cerrarLogin();poner(true);
+      },function(){lmsg.textContent='No se pudo entrar. Intenta de nuevo.';});
     });
-    if(SB){
-      SB.auth.onAuthStateChange(function(ev,ses){
-        if(ev==='SIGNED_IN'&&ses){cerrarLogin();if(/access_token|type=magiclink/.test(location.hash))history.replaceState(null,'',location.pathname+'#blog');}
-      });
-    }
   })();
   (function(){
     var input=document.getElementById('fotos-input'),dias=document.getElementById('dias');
