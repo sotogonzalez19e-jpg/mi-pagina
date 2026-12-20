@@ -730,7 +730,19 @@
       d.appendChild(cap);
       return d;
     }
-    function portadaDe(r){var n=(r.isbn13||r.isbn||'').replace(/[^0-9X]/gi,'');return n?'https://covers.openlibrary.org/b/isbn/'+n+'-L.jpg?default=false':'';}
+    function portadaDe(r){if(r.portada&&/^https:\/\//.test(r.portada))return r.portada;var n=(r.isbn13||r.isbn||'').replace(/[^0-9X]/gi,'');return n?'https://covers.openlibrary.org/b/isbn/'+n+'-L.jpg?default=false':'';}
+    function buscarPortada(l){
+      var n=(l.isbn13||l.isbn||'').replace(/[^0-9X]/gi,'');
+      var porIsbn=n?fetch('https://covers.openlibrary.org/b/isbn/'+n+'-L.jpg?default=false',{method:'HEAD'}).then(function(r){return r.ok?'https://covers.openlibrary.org/b/isbn/'+n+'-L.jpg':'';}).catch(function(){return '';}):Promise.resolve('');
+      return porIsbn.then(function(u){
+        if(u)return u;
+        var t=l.titulo.replace(/\s*\(.*?\)\s*/g,' ').trim(),a=(l.autor||'').split(' ').slice(-1)[0];
+        return fetch('https://openlibrary.org/search.json?title='+encodeURIComponent(t)+(a?'&author='+encodeURIComponent(a):'')+'&limit=5&fields=cover_i').then(function(r){return r.ok?r.json():null;}).then(function(j){
+          var d=j&&(j.docs||[]).find(function(x){return x.cover_i;});
+          return d?'https://covers.openlibrary.org/b/id/'+d.cover_i+'-L.jpg':'';
+        }).catch(function(){return '';});
+      });
+    }
     function pintarLibros(rows){
       g.innerHTML='';
       rows.forEach(function(r,i){if(r&&r.titulo)g.appendChild(tarjeta({titulo:r.titulo,autor:r.autor||'',portada:portadaDe(r),terminado:r.terminado||'',agregado:r.agregado||'',estrellas:r.estrellas==null?null:Number(r.estrellas),comentario:r.comentario||''},i));});
@@ -741,7 +753,7 @@
     }
     function cargarLibros(){
       if(!window.SB)return;
-      window.SB.from('libros').select('id,titulo,autor,isbn,isbn13,estrellas,terminado,agregado,comentario').then(function(res){
+      window.SB.from('libros').select('id,titulo,autor,isbn,isbn13,portada,estrellas,terminado,agregado,comentario').then(function(res){
         if(res.error||!Array.isArray(res.data))return;
         pintarLibros(res.data);
       });
@@ -780,8 +792,11 @@
           return {id:String(r[cId]).trim(),titulo:(r[cT]||'').trim(),autor:(r[cA]||'').trim(),isbn:limpiaISBN(r[cI]),isbn13:limpiaISBN(r[cI13]),
             estrellas:e>0?e:null,terminado:fechaGR(r[cDR]),agregado:fechaGR(r[cDA]),comentario:cRv>=0?textoGR(r[cRv]):''};
         }).filter(function(l){return l.id&&l.titulo;});
+        grMsg.textContent='Buscando portadas…';
+        var hechos=0;
+        return libros.reduce(function(p,l){return p.then(function(){return buscarPortada(l).then(function(u){l.portada=u||null;hechos++;grMsg.textContent='Buscando portadas… '+hechos+' de '+libros.length;});});},Promise.resolve()).then(function(){
         grMsg.textContent='Guardando '+libros.length+(libros.length===1?' libro…':' libros…');
-        return window.SB.from('libros').upsert(libros).then(function(res){
+        return window.SB.from('libros').upsert(libros);}).then(function(res){
           if(res.error)throw res.error;
           return window.SB.from('libros').select('id');
         }).then(function(res){
