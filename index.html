@@ -130,7 +130,8 @@
   .top-c{position:relative;aspect-ratio:1;background:#f3eedb;border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;min-width:0}
   .top-n{position:absolute;top:8px;left:10px;font-size:13px;font-weight:600;color:var(--accent)}
   .top-art{flex:1;min-height:0;margin:14px 12% 8px;border-radius:6px;overflow:hidden}
-  .top-art svg{display:block;width:100%;height:100%}
+  .top-art svg,.top-art img{display:block;width:100%;height:100%;object-fit:cover}
+  a.top-c{color:inherit;text-decoration:none}
   .top-s{font-size:12px;font-weight:500;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .top-a{font-size:11px;line-height:15px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   @media(max-width:640px){.top-fila{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.top-c{flex:0 0 140px;scroll-snap-align:start}}
@@ -414,7 +415,7 @@
       <div class="mz-c"><div class="mz-k">4 · quién sube y quién baja</div><div class="mz-t">Tu top de hace 6 meses contra hoy</div><svg id="mz-slope" viewBox="0 0 300 170" role="img" aria-label="Cambio de lugar de tus artistas"></svg><p class="mz-ins"><b>Natalia Lafourcade</b> subió 4 lugares. Café Tacvba va de salida.</p></div>
       <div class="mz-c mz-ancho"><div class="mz-k">5 · constelación de géneros</div><div class="mz-t">Tus géneros, por cuántos de tus artistas los tocan</div><svg id="mz-gen" viewBox="0 0 620 170" role="img" aria-label="Géneros conectados por artistas en común"></svg><p class="mz-ins">Tu centro es el <b>rock alternativo</b>, pero tu gusto se estira hacia el folk latino y el reggaetón, que casi no comparten artistas entre sí.</p></div>
     </div>
-    <p class="note">datos de ejemplo</p>
+    <p class="note" id="mz-nota">datos de ejemplo</p>
   </div>
 
   <div class="view solo" id="v-experiencia">
@@ -901,40 +902,132 @@
   (function(){
     var NS='http://www.w3.org/2000/svg',P='#3a4429',A='#c9492a',M='#7d7f63',L='#d8d0b4',I='#22281a';
     function el(t,a,p,txt){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;p.appendChild(e);return e;}
-    var pop=document.getElementById('mz-pop');
-    var arts=[['Zoé',62],['Bad Bunny',96],['Radiohead',80],['Natalia Lafourcade',71],['Café Tacvba',58],['Arctic Monkeys',86],['Mon Laferte',69],['Little Jesus',38],['Ruido Blanco',14],['Silvana Estrada',44],['Tame Impala',78],['Clubz',22],['Belafonte Sensacional',19],['Hello Seahorse!',35],['Jessie Reyez',66]];
-    el('line',{x1:20,y1:70,x2:280,y2:70,stroke:L,'stroke-width':2},pop);
-    [0,50,100].forEach(function(v){el('text',{x:20+v*2.6,y:100,'font-size':10,fill:M,'text-anchor':'middle'},pop,v);});
-    el('text',{x:20,y:114,'font-size':9,fill:M},pop,'de nicho');el('text',{x:280,y:114,'font-size':9,fill:M,'text-anchor':'end'},pop,'súper conocido');
-    var used={};arts.forEach(function(a){var x=20+a[1]*2.6,b=Math.round(x/10);used[b]=(used[b]||0)+1;var c=el('circle',{cx:x,cy:70-(used[b]-1)*11,r:4.5,fill:a[1]<40?A:P,opacity:.9},pop);el('title',{},c,a[0]+' · '+a[1]);});
-    el('line',{x1:126.6,y1:20,x2:126.6,y2:78,stroke:A,'stroke-dasharray':'3 3'},pop);el('text',{x:130.6,y:24,'font-size':10,fill:A},pop,'tú: 41');
-    el('text',{x:56.4,y:86,'font-size':9,fill:M,'text-anchor':'middle'},pop,'Ruido Blanco');el('text',{x:269.6,y:86,'font-size':9,fill:M,'text-anchor':'end'},pop,'Bad Bunny');
-    var an=document.getElementById('mz-anio');
-    [['70s',2],['80s',3],['90s',9],['00s',16],['10s',12],['20s',8]].forEach(function(d,i){var w=38,x=22+i*44,h=d[1]/16*70;el('rect',{x:x,y:84-h,width:w,height:h,rx:3,fill:d[0]==='00s'?A:P},an);el('text',{x:x+w/2,y:98,'font-size':10,fill:M,'text-anchor':'middle'},an,d[0]);el('text',{x:x+w/2,y:80-h,'font-size':10,fill:I,'text-anchor':'middle'},an,d[1]);});
-    el('text',{x:150,y:114,'font-size':9,fill:M,'text-anchor':'middle'},an,'canciones de tu top 50 por década');
-    var rl=document.getElementById('mz-reloj'),cx=150,cy=98,r0=30,hrs=[9,7,6,5,3,1,0,0,1,1,2,2,3,2,2,3,3,4,4,5,5,6,7,8];
-    hrs.forEach(function(v,h){var g=(h/24)*2*Math.PI-Math.PI/2,c=Math.cos(g),s=Math.sin(g);el('line',{x1:cx+c*r0,y1:cy+s*r0,x2:cx+c*(r0+v*7),y2:cy+s*(r0+v*7),stroke:h<4?A:P,'stroke-width':6,'stroke-linecap':'round'},rl);});
-    el('circle',{cx:cx,cy:cy,r:r0-4,fill:'none',stroke:L},rl);
-    [['12 a. m.',0],['6 a. m.',6],['12 p. m.',12],['6 p. m.',18]].forEach(function(t){var g=(t[1]/24)*2*Math.PI-Math.PI/2;el('text',{x:cx+Math.cos(g)*(r0+74),y:cy+Math.sin(g)*(r0+70)+3,'font-size':9,fill:M,'text-anchor':'middle'},rl,t[0]);});
-    var sl=document.getElementById('mz-slope');
-    el('text',{x:95,y:12,'font-size':10,fill:M,'text-anchor':'middle'},sl,'hace 6 meses');el('text',{x:205,y:12,'font-size':10,fill:M,'text-anchor':'middle'},sl,'hoy');
-    [['Natalia',6,2],['Radiohead',1,1],['Café Tacvba',2,6],['Arctic M.',4,3],['Bad Bunny',5,4],['Zoé',3,5]].forEach(function(d){var y1=12+d[1]*24,y2=12+d[2]*24,c=d[2]<d[1]?A:(d[2]>d[1]?M:P);el('line',{x1:95,y1:y1,x2:205,y2:y2,stroke:c,'stroke-width':2,opacity:d[2]>d[1]?.6:1},sl);el('circle',{cx:95,cy:y1,r:3.5,fill:c},sl);el('circle',{cx:205,cy:y2,r:3.5,fill:c},sl);el('text',{x:88,y:y1+3,'font-size':10,fill:I,'text-anchor':'end'},sl,d[1]+'. '+d[0]);el('text',{x:212,y:y2+3,'font-size':10,fill:I},sl,d[2]+'. '+d[0]);});
-    var gn=document.getElementById('mz-gen');
-    var G=[['rock alternativo',14,310,85],['indie',10,215,60],['rock en español',9,405,58],['folk latino',7,140,120],['psicodelia',5,470,125],['pop latino',5,95,50],['reggaetón',3,40,105],['dream pop',4,540,60],['shoegaze',2,590,120],['trova',3,215,140]];
-    var LINKS=[[0,1],[0,2],[0,4],[1,7],[2,4],[3,9],[3,5],[5,6],[7,8],[1,3]];
-    var GC=[[170,120],[95,70],[250,70],[70,175],[265,185],[40,105],[30,240],[300,115],[300,250],[150,250]];
-    var genModo='';
-    function dibujarGen(){
-      var compacto=(gn.clientWidth||620)<520,modo=compacto?'c':'a';
-      if(modo===genModo)return;genModo=modo;
-      while(gn.firstChild)gn.removeChild(gn.firstChild);
-      gn.setAttribute('viewBox',compacto?'0 0 340 290':'0 0 620 170');
-      var pos=function(i){return compacto?GC[i]:[G[i][2],G[i][3]];};
-      LINKS.forEach(function(l){var a=pos(l[0]),b=pos(l[1]);el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:L,'stroke-width':1.5},gn);});
-      G.forEach(function(g,i){var p=pos(i),r=(8+g[1]*2.2)*(compacto?0.85:1);el('circle',{cx:p[0],cy:p[1],r:r,fill:i===0?A:P,opacity:i===0?.95:.18+g[1]/20},gn);el('text',{x:p[0],y:p[1]+r+12,'font-size':compacto?11:10,fill:I,'text-anchor':'middle'},gn,g[0]);});
+    function vaciar(s){while(s.firstChild)s.removeChild(s.firstChild);}
+    function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+    function corta(t,n){t=String(t||'');return t.length>n?t.slice(0,n-1)+'…':t;}
+    function texto(svg,html){var p=svg.parentNode.querySelector('.mz-ins');if(p)p.innerHTML=html;}
+    var pop=document.getElementById('mz-pop'),an=document.getElementById('mz-anio'),rl=document.getElementById('mz-reloj'),sl=document.getElementById('mz-slope'),gn=document.getElementById('mz-gen');
+
+    function dibPop(arts,tu){
+      vaciar(pop);
+      el('line',{x1:20,y1:70,x2:280,y2:70,stroke:L,'stroke-width':2},pop);
+      [0,50,100].forEach(function(v){el('text',{x:20+v*2.6,y:100,'font-size':10,fill:M,'text-anchor':'middle'},pop,v);});
+      el('text',{x:20,y:114,'font-size':9,fill:M},pop,'de nicho');el('text',{x:280,y:114,'font-size':9,fill:M,'text-anchor':'end'},pop,'súper conocido');
+      var used={};arts.forEach(function(a){var x=20+a[1]*2.6,b=Math.round(x/10);used[b]=(used[b]||0)+1;if(used[b]>5)return;var c=el('circle',{cx:x,cy:70-(used[b]-1)*11,r:4.5,fill:a[1]<40?A:P,opacity:.9},pop);el('title',{},c,a[0]+' · '+a[1]);});
+      var tx=20+tu*2.6;el('line',{x1:tx,y1:20,x2:tx,y2:78,stroke:A,'stroke-dasharray':'3 3'},pop);el('text',{x:tu>80?tx-4:tx+4,y:24,'font-size':10,fill:A,'text-anchor':tu>80?'end':'start'},pop,'tú: '+tu);
+      if(arts.length>1){var s=arts.slice().sort(function(a,b){return a[1]-b[1];}),lo=s[0],hi=s[s.length-1];
+        el('text',{x:Math.max(20,20+lo[1]*2.6),y:86,'font-size':9,fill:M,'text-anchor':lo[1]<15?'start':'middle'},pop,corta(lo[0],16));
+        el('text',{x:Math.min(280,20+hi[1]*2.6),y:86,'font-size':9,fill:M,'text-anchor':hi[1]>85?'end':'middle'},pop,corta(hi[0],16));}
     }
-    dibujarGen();
-    try{var roG=new ResizeObserver(dibujarGen);roG.observe(gn);}catch(e){addEventListener('resize',dibujarGen);}
+    function dibAnio(dec,pie){
+      vaciar(an);var max=Math.max.apply(null,dec.map(function(d){return d[1];}))||1,k=dec.length,paso=264/k,w=Math.min(38,paso-6);
+      dec.forEach(function(d,i){var x=18+i*paso+(paso-w)/2,h=d[1]/max*70;if(d[1])el('rect',{x:x,y:84-h,width:w,height:h,rx:3,fill:d[1]===max?A:P},an);el('text',{x:x+w/2,y:98,'font-size':10,fill:M,'text-anchor':'middle'},an,d[0]);el('text',{x:x+w/2,y:80-h,'font-size':10,fill:I,'text-anchor':'middle'},an,d[1]);});
+      el('text',{x:150,y:114,'font-size':9,fill:M,'text-anchor':'middle'},an,pie);
+    }
+    function dibReloj(hrs,marca){
+      vaciar(rl);rl.setAttribute('viewBox','0 -12 300 226');var cx=150,cy=98,r0=30,max=Math.max.apply(null,hrs)||1;
+      hrs.forEach(function(v,h){if(!v)return;var g=(h/24)*2*Math.PI-Math.PI/2,c=Math.cos(g),s=Math.sin(g),len=v/max*63;el('line',{x1:cx+c*r0,y1:cy+s*r0,x2:cx+c*(r0+len),y2:cy+s*(r0+len),stroke:marca(h)?A:P,'stroke-width':6,'stroke-linecap':'round'},rl);});
+      el('circle',{cx:cx,cy:cy,r:r0-4,fill:'none',stroke:L},rl);
+      [['12 a. m.',0],['6 a. m.',6],['12 p. m.',12],['6 p. m.',18]].forEach(function(t){var g=(t[1]/24)*2*Math.PI-Math.PI/2;el('text',{x:cx+Math.cos(g)*(r0+74),y:cy+Math.sin(g)*(r0+70)+3,'font-size':9,fill:M,'text-anchor':'middle'},rl,t[0]);});
+    }
+    function dibSlope(rows){
+      vaciar(sl);
+      el('text',{x:95,y:12,'font-size':10,fill:M,'text-anchor':'middle'},sl,'hace 6 meses');el('text',{x:205,y:12,'font-size':10,fill:M,'text-anchor':'middle'},sl,'hoy');
+      rows.forEach(function(d){var y1=12+d[1]*24,y2=12+d[2]*24,c=d[2]<d[1]?A:(d[2]>d[1]?M:P),n=corta(d[0],13);if(d[3])c=A;el('line',{x1:95,y1:y1,x2:205,y2:y2,stroke:c,'stroke-width':2,opacity:d[2]>d[1]&&!d[3]?.6:1,'stroke-dasharray':d[3]?'4 3':'none'},sl);el('circle',{cx:95,cy:y1,r:3.5,fill:c},sl);el('circle',{cx:205,cy:y2,r:3.5,fill:c},sl);el('text',{x:88,y:y1+3,'font-size':10,fill:I,'text-anchor':'end'},sl,(d[3]?'nuevo':d[1]+'. '+n));el('text',{x:212,y:y2+3,'font-size':10,fill:I},sl,d[2]+'. '+n);});
+    }
+    var GEN={nodos:[],links:[],fijo:null},genModo='';
+    var SLOT_A=[[310,92],[190,45],[430,45],[190,150],[430,150],[62,98],[558,98],[310,22],[310,172]],SLOT_C=[[170,140],[70,55],[270,55],[70,215],[270,215],[55,135],[285,135],[170,30],[170,255]];
+    function posGen(i,n,compacto){
+      if(GEN.fijo)return compacto?GEN.fijo.c[i]:GEN.fijo.a[i];
+      return compacto?SLOT_C[i]:SLOT_A[i];
+    }
+    function dibujarGen(forzar){
+      var compacto=(gn.clientWidth||620)<520,modo=compacto?'c':'a';
+      if(modo===genModo&&!forzar)return;genModo=modo;
+      vaciar(gn);gn.setAttribute('viewBox',GEN.fijo?(compacto?'0 0 340 290':'0 0 620 170'):(compacto?'0 0 340 290':'0 0 620 200'));
+      var N=GEN.nodos,n=N.length,max=N.length?N[0][1]:1;
+      GEN.links.forEach(function(l){var a=posGen(l[0],n,compacto),b=posGen(l[1],n,compacto);el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:L,'stroke-width':Math.min(5,1+(l[2]||1)*0.6)},gn);});
+      N.forEach(function(g,i){var p=posGen(i,n,compacto),r=GEN.fijo?(8+g[1]*2.2):(i===0?26:6+15*Math.sqrt(g[1]/max));r*=compacto?0.85:1;
+        var c=el('circle',{cx:p[0],cy:p[1],r:r,fill:i===0?A:P,opacity:i===0?.95:.18+0.6*g[1]/max},gn);el('title',{},c,g[0]+' · '+g[1]+(g[1]===1?' artista':' artistas'));
+        el('text',{x:p[0],y:p[1]+r+12,'font-size':compacto?11:10,fill:I,'text-anchor':'middle'},gn,g[0]);});
+    }
+    try{new ResizeObserver(function(){dibujarGen();}).observe(gn);}catch(e){addEventListener('resize',function(){dibujarGen();});}
+
+    // Demo mientras carga (o si Spotify no responde)
+    dibPop([['Zoé',62],['Bad Bunny',96],['Radiohead',80],['Natalia Lafourcade',71],['Café Tacvba',58],['Arctic Monkeys',86],['Mon Laferte',69],['Little Jesus',38],['Ruido Blanco',14],['Silvana Estrada',44],['Tame Impala',78],['Clubz',22],['Belafonte Sensacional',19],['Hello Seahorse!',35],['Jessie Reyez',66]],41);
+    dibAnio([['70s',2],['80s',3],['90s',9],['00s',16],['10s',12],['20s',8]],'canciones de tu top 50 por década');
+    dibReloj([9,7,6,5,3,1,0,0,1,1,2,2,3,2,2,3,3,4,4,5,5,6,7,8],function(h){return h<4;});
+    dibSlope([['Natalia',6,2],['Radiohead',1,1],['Café Tacvba',2,6],['Arctic M.',4,3],['Bad Bunny',5,4],['Zoé',3,5]]);
+    GEN={nodos:[['rock alternativo',14],['indie',10],['rock en español',9],['folk latino',7],['psicodelia',5],['pop latino',5],['reggaetón',3],['dream pop',4],['shoegaze',2],['trova',3]],
+      links:[[0,1],[0,2],[0,4],[1,7],[2,4],[3,9],[3,5],[5,6],[7,8],[1,3]],
+      fijo:{a:[[310,85],[215,60],[405,58],[140,120],[470,125],[95,50],[40,105],[540,60],[590,120],[215,140]],c:[[170,120],[95,70],[250,70],[70,175],[265,185],[40,105],[30,240],[300,115],[300,250],[150,250]]}};
+    dibujarGen(true);
+
+    // Datos reales
+    function hora12(h){h=((h%24)+24)%24;return (h%12||12)+(h<12?' a. m.':' p. m.');}
+    function real(d){
+      var nota=document.getElementById('mz-nota');if(nota)nota.hidden=true;
+      var top=d.topCanciones||[],med=d.topMedio||[],rec=d.recientes||[],arts=(d.artistas||[]).filter(function(a){return a.fans>0;});
+      // Top 5
+      var fila=document.querySelector('.top-fila');
+      if(fila&&top.length){fila.innerHTML='';top.slice(0,5).forEach(function(c,i){
+        var a=document.createElement('a');a.className='top-c';if(/^https:\/\/open\.spotify\.com\//.test(c.url||'')){a.href=c.url;a.target='_blank';a.rel='noopener';}
+        a.innerHTML='<span class="top-n">'+(i+1)+'</span><div class="top-art"></div><div class="top-s"></div><div class="top-a"></div>';
+        if(/^https:\/\//.test(c.portada||'')){var im=document.createElement('img');im.src=c.portada;im.alt='';im.loading='lazy';a.querySelector('.top-art').appendChild(im);}
+        a.querySelector('.top-s').textContent=c.nombre;a.querySelector('.top-a').textContent=(c.artistas||[]).join(', ');fila.appendChild(a);});
+        if(window.cascada)window.cascada(fila);fila.dispatchEvent(new Event('scroll'));}
+      // 1 · mainstream (fans en Deezer)
+      if(arts.length>2){
+        var pts=arts.map(function(a){return [a.nombre,Math.max(0,Math.min(100,Math.round((Math.log10(a.fans)-3)/4*100)))];});
+        var suma=0,peso=0;arts.forEach(function(a,i){suma+=pts[i][1]*a.veces;peso+=a.veces;});var tu=Math.round(suma/peso);
+        dibPop(pts,tu);var s=pts.slice().sort(function(a,b){return a[1]-b[1];});
+        texto(pop,'Tu índice es <b>'+tu+'/100</b>. '+(tu<35?'Lo tuyo es lo de nicho: casi todo lo que escuchas lo conoce poca gente.':tu<65?'Te mueves entre lo que suena en todos lados y lo que casi nadie ha oído.':'Lo tuyo es lo que suena: a tus artistas los conoce todo mundo.')+' Va de <b>'+esc(s[0][0])+'</b> a <b>'+esc(s[s.length-1][0])+'</b>.');
+      }
+      // 2 · máquina del tiempo
+      var vistos={},cs=[];top.concat(med).forEach(function(c){var k=c.nombre+'|'+(c.artistas||[])[0];if(!vistos[k]&&c.anio){vistos[k]=1;cs.push(c);}});
+      if(cs.length>2){
+        var dmin=Math.min(2000,Math.floor(Math.min.apply(null,cs.map(function(c){return c.anio;}))/10)*10),dec=[];
+        for(var y=dmin;y<=2020;y+=10)dec.push([String(y).slice(2)+'s',cs.filter(function(c){return c.anio>=y&&c.anio<y+10;}).length]);
+        dibAnio(dec,'canciones de tu top por década');
+        var prom=Math.round(cs.reduce(function(s,c){return s+c.anio;},0)/cs.length),vieja=cs.slice().sort(function(a,b){return a.anio-b.anio;})[0];
+        var mx=dec.slice().sort(function(a,b){return b[1]-a[1];})[0][0];
+        texto(an,'Tu canción promedio es de <b>'+prom+'</b>. '+(mx==='20s'?'Vives en lo nuevo':'Tu década fuerte son los '+mx)+', pero la más vieja de tu top es <b>'+esc(vieja.nombre)+'</b> de '+esc((vieja.artistas||[])[0])+' ('+vieja.anio+').');
+      }
+      // 3 · reloj
+      if(rec.length>4){
+        var hrs=new Array(24).fill(0),fmt;try{fmt=new Intl.DateTimeFormat('en-US',{hour:'numeric',hourCycle:'h23',timeZone:'America/Mexico_City'});}catch(e){}
+        rec.forEach(function(r){var dt=new Date(r.cuando),h=fmt?Number(fmt.format(dt))%24:dt.getHours();hrs[h]++;});
+        var best=0,ini=0;for(var i=0;i<24;i++){var sm=hrs[i]+hrs[(i+1)%24]+hrs[(i+2)%24]+hrs[(i+3)%24];if(sm>best){best=sm;ini=i;}}
+        dibReloj(hrs,function(h){return ((h-ini+24)%24)<4;});
+        var cen=(ini+2)%24,quien=cen<6?'de madrugada':cen<12?'de mañana':cen<19?'de tarde':'de noche';
+        texto(rl,'Eres '+quien+': <b>'+Math.round(best/rec.length*100)+'%</b> de tus últimas '+rec.length+' canciones sonó entre las '+hora12(ini)+' y las '+hora12(ini+4));
+      }
+      // 4 · quién sube y quién baja
+      function rank(lista){var p={};lista.forEach(function(c,i){var a=(c.artistas||[])[0];if(a)p[a]=(p[a]||0)+(21-i);});return p;}
+      var hoy=rank(top),antes=rank(med);
+      var seis=Object.keys(hoy).sort(function(a,b){return hoy[b]-hoy[a];}).slice(0,6);
+      if(seis.length>=3&&med.length){
+        var orden=seis.slice().sort(function(a,b){return (antes[b]||0)-(antes[a]||0);});
+        var rows=seis.map(function(a,i){return [a,orden.indexOf(a)+1,i+1,!antes[a]];});
+        dibSlope(rows);
+        var sube=rows.filter(function(r){return !r[3];}).sort(function(a,b){return (b[1]-b[2])-(a[1]-a[2]);})[0],nuevo=rows.filter(function(r){return r[3];})[0],baja=rows.slice().sort(function(a,b){return (b[2]-b[1])-(a[2]-a[1]);})[0];
+        var nuevos=rows.filter(function(r){return r[3];}).map(function(r){return esc(r[0]);});
+        var t=[];if(nuevos.length>1)t.push('<b>'+nuevos.length+' de tus 6</b> artistas de hoy no estaban hace 6 meses: '+nuevos.slice(0,-1).join(', ')+' y '+nuevos[nuevos.length-1]+'.');else if(nuevo)t.push('<b>'+esc(nuevo[0])+'</b> llegó nuevo a tu top.');if(sube&&sube[1]>sube[2])t.push('<b>'+esc(sube[0])+'</b> subió '+(sube[1]-sube[2])+(sube[1]-sube[2]===1?' lugar.':' lugares.'));if(baja&&baja[2]>baja[1])t.push(esc(baja[0])+' va de salida.');
+        texto(sl,t.length?t.join(' '):'Tu top casi no cambia: eres fiel a lo tuyo.');
+      }
+      // 5 · constelación de géneros (Deezer)
+      var cnt={},par={};arts.forEach(function(a){var g=a.generos||[];g.forEach(function(x){cnt[x]=(cnt[x]||0)+1;});for(var i=0;i<g.length;i++)for(var j=i+1;j<g.length;j++){var k=[g[i],g[j]].sort().join('|');par[k]=(par[k]||0)+1;}});
+      var nodos=Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a];}).slice(0,9).map(function(g){return [g,cnt[g]];});
+      if(nodos.length>=3){
+        var idx={};nodos.forEach(function(nd,i){idx[nd[0]]=i;});
+        var links=[];Object.keys(par).forEach(function(k){var ab=k.split('|');if(idx[ab[0]]!=null&&idx[ab[1]]!=null)links.push([idx[ab[0]],idx[ab[1]],par[k]]);});
+        GEN={nodos:nodos,links:links,fijo:null};dibujarGen(true);
+        var unido=function(a,b){return links.some(function(l){return (l[0]===a&&l[1]===b)||(l[0]===b&&l[1]===a);});},lejos=null;
+        for(var a1=1;a1<Math.min(5,nodos.length)&&!lejos;a1++)for(var b1=a1+1;b1<Math.min(5,nodos.length);b1++)if(!unido(a1,b1)){lejos=[a1,b1];break;}
+        texto(gn,'Tu centro es <b>'+esc(nodos[0][0])+'</b>'+(lejos?', pero tu gusto se estira hacia '+esc(nodos[lejos[0]][0])+' y '+esc(nodos[lejos[1]][0])+', que no comparten artistas entre sí.':', y casi todo se conecta: tus géneros comparten muchos artistas.'));
+      }
+    }
+    if(location.protocol.indexOf('http')===0)fetch('/api/spotify').then(function(r){return r.ok?r.json():null;}).then(function(d){if(d&&!d.error)real(d);}).catch(function(){});
   })();
   (function(){
     var g=document.getElementById('lb-g');
